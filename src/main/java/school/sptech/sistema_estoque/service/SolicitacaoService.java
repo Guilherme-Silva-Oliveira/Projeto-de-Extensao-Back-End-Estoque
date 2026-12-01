@@ -35,6 +35,7 @@ public class SolicitacaoService {
     private final ListaMaterialPort listaPort;
     private final AlertaDevolucaoPort devolucaoPort;
     private final HistoricoPort historicoPort;
+    private final AlertaSolicitacaoPort alertaSolicitacaoPort;
 
     public Solicitacao cadastrarSolicitacao(SolicitacaoRequest request) {
         if (request == null){throw new EntidadeInvalidException("Solicitacao Inválida");}
@@ -63,6 +64,7 @@ public class SolicitacaoService {
                         material.getNomeMaterial(),
                         faltantes
                 ));
+                alertaSolicitacaoPort.saveAlerta(new AlertaSolicitacao(null,solicitacao,solicitacao.getAlerta(),false));
                 materiaisFaltando.add(material.getNomeMaterial());
                 quantidadesFaltando.add(faltantes);
                 existeFaltando = true;

@@ -1,5 +1,6 @@
 package school.sptech.sistema_estoque.model.estoque;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,5 +20,6 @@ public class Categoria {
     private String nomeCategoria;
 
     @OneToMany(mappedBy = "categoria",cascade = CascadeType.REMOVE,orphanRemoval = true)
+    @JsonIgnore
     private List<Material> materiais;
 }

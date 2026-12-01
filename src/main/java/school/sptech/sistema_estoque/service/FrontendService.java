@@ -2,6 +2,9 @@
 package school.sptech.sistema_estoque.service;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import school.sptech.sistema_estoque.dto.estoque.movimentacao.MovimentacaoFront;
 import school.sptech.sistema_estoque.dto.front.AlertaParaFront;
@@ -17,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Service
 @AllArgsConstructor
 public class FrontendService {
@@ -42,7 +46,9 @@ public class FrontendService {
         return movimentacoes;
     }
 
+    @Cacheable(value = "alertas")
     public List<AlertaParaFront> listarAlertas() {
+        log.info("Buscando do Banco de Dados");
         List<AlertaSolicitacao> alertasSolicitacao = alertaSolicitacaoPort.findAll();
         List<AlertaDevolucao> alertasDevolucao = alertaDevolucaoPort.findAll();
 
@@ -104,6 +110,7 @@ public class FrontendService {
         );
     }
 
+    @CacheEvict(value = "alertas", allEntries = true)
     public void atualizarAlerta(Integer id, String tipoAlerta){
         if (tipoAlerta.equals("Devolução")){
             AlertaDevolucao devolucao = alertaDevolucaoPort.findById(id).orElseThrow(()-> new EntidadeNaoExisteException("Alerta de Devolução Não Encontrado"));
