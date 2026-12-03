@@ -114,6 +114,18 @@ public class SolicitacaoController {
         return ResponseEntity.ok(devolucoes.stream().map(AlertaDevolucaoMapper::toResponse).toList());
     }
 
+    @Operation(summary = "Listar Solicitações com Devolução Pendente")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204",description = "Nenhuma Solicitação Encontrada"),
+            @ApiResponse(responseCode = "200",description = "Solicitações Encontradas")
+    })
+    @GetMapping("/devolucoes/pendentes")
+    public ResponseEntity<List<AlertaDevolucaoResponse>> listarDevolucoesPendentes(){
+        var devolucoes = service.listarDevolucoesPendentes();
+        if (devolucoes.isEmpty()){return ResponseEntity.noContent().build();}
+        return ResponseEntity.ok(devolucoes.stream().map(AlertaDevolucaoMapper::toResponse).toList());
+    }
+
     @Operation(summary = "Listar Todas as Solicitações Rejeitadas")
     @ApiResponses({
             @ApiResponse(responseCode = "204",description = "Nenhuma Solicitação Encontrada"),

@@ -25,6 +25,11 @@ public class AlertaDevolucaoAdapter implements AlertaDevolucaoPort {
     }
 
     @Override
+    public List<AlertaDevolucao> findAllNaoDevolvidos() {
+        return repository.findAllByDevolvidoFalse();
+    }
+
+    @Override
     public Optional<AlertaDevolucao> findById(Integer id) {
         return repository.findById(id);
     }

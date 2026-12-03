@@ -159,6 +159,10 @@ public class SolicitacaoService {
         return devolucaoPort.findAll();
     }
 
+    public List<AlertaDevolucao> listarDevolucoesPendentes() {
+        return devolucaoPort.findAllNaoDevolvidos();
+    }
+
     public List<ListaMaterial> listarMateriaisPorSolicitacao(Integer solicitacaoId) {
         return listaPort.findBySolicitacaoId(solicitacaoId).stream()
                 .filter(Optional::isPresent)

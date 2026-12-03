@@ -13,6 +13,7 @@ import java.util.Optional;
 
 public interface AlertaDevolucaoPort {
     List<AlertaDevolucao> findAll();
+    List<AlertaDevolucao> findAllNaoDevolvidos();
     Optional<AlertaDevolucao> findById(Integer id);
     void saveAlerta(AlertaDevolucao devolucao);
 }

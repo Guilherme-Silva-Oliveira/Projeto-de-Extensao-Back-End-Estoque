@@ -9,4 +9,5 @@ import java.util.Optional;
 
 public interface AlertaDevolucaoRepository extends JpaRepository<AlertaDevolucao, Integer> {
     List<Optional<AlertaDevolucao>> findAllBySolicitacaoId(Integer solicitacaoId);
+    List<AlertaDevolucao> findAllByDevolvidoFalse();
 }
