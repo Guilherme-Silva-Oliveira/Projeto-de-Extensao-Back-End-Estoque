@@ -9,8 +9,8 @@ import school.sptech.sistema_estoque.dto.estoque.limite.LimiteRequest;
 import school.sptech.sistema_estoque.dto.estoque.limite.LimiteResponse;
 import school.sptech.sistema_estoque.dto.estoque.movimentacao.MovimentacaoFront;
 import school.sptech.sistema_estoque.dto.front.AlertaParaFront;
+import school.sptech.sistema_estoque.dto.front.AlertaVerificacaoResponse;
 import school.sptech.sistema_estoque.dto.mapper.LimiteMapper;
-import school.sptech.sistema_estoque.dto.mq.AlertaVerificacao;
 import school.sptech.sistema_estoque.service.FrontendService;
 
 import java.util.List;
@@ -54,10 +54,21 @@ public class FrontendController {
             @ApiResponse(responseCode = "200",description = "Alertas Encontrados")
     })
     @GetMapping("/alertas-verificacao")
-    public ResponseEntity<List<AlertaVerificacao>> listarAlertasVerificacao() {
+    public ResponseEntity<List<AlertaVerificacaoResponse>> listarAlertasVerificacao() {
         var alertas = service.listarAlertasVerificacao();
         if (alertas.isEmpty()){return ResponseEntity.noContent().build();}
         return ResponseEntity.ok(alertas);
+    }
+
+    @Operation(summary = "Resolver um Alerta de Verificação")
+    @ApiResponses({
+            @ApiResponse(responseCode = "404",description = "Alerta Não Encontrado"),
+            @ApiResponse(responseCode = "200",description = "Alerta Resolvido")
+    })
+    @PutMapping("/alertas-verificacao/{id}/resolver")
+    public ResponseEntity<Void> resolverAlertaVerificacao(@PathVariable Integer id) {
+        service.resolverAlertaVerificacao(id);
+        return ResponseEntity.ok().build();
     }
 
     @Operation(summary = "Atualizar um Alerta")

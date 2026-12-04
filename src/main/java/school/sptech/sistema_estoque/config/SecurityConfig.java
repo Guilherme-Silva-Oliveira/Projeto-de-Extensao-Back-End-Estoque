@@ -52,7 +52,8 @@ public class SecurityConfig {
             "/v1/almoxarifes/login",
             "/error",
             "/v1/limites",
-            "/v1/solicitacoes/devolucoes"
+            "/v1/solicitacoes/devolucoes",
+            "/v1/solicitacoes/devolucoes/pendentes"
     };
 
 

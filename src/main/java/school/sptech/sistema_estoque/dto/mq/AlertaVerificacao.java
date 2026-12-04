@@ -5,8 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import school.sptech.sistema_estoque.model.estoque.Almoxarifado;
-import school.sptech.sistema_estoque.model.estoque.Solicitacao;
 
 import java.time.LocalDateTime;
 
@@ -19,11 +17,10 @@ public class AlertaVerificacao {
     private Integer id;
 
     private String tipo;
+    private String referenciaTipo;
+    private Integer referenciaId;
     private String nome;
     private String descricao;
     private LocalDateTime dataCriacao;
-
-    @ManyToOne
-    @JoinColumn(name = "solicitacao_id")
-    private Solicitacao solicitacao;
+    private Boolean resolvido;
 }

@@ -8,6 +8,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import school.sptech.sistema_estoque.dto.estoque.movimentacao.MovimentacaoFront;
 import school.sptech.sistema_estoque.dto.front.AlertaParaFront;
+import school.sptech.sistema_estoque.dto.front.AlertaVerificacaoResponse;
 import school.sptech.sistema_estoque.dto.mapper.MovimentacaoMapper;
 import school.sptech.sistema_estoque.dto.mq.AlertaVerificacao;
 import school.sptech.sistema_estoque.enums.StatusAlertaSolicitacao;
@@ -79,15 +80,32 @@ public class FrontendService {
         return alertasParaFront;
     }
 
-    public List<AlertaVerificacao> listarAlertasVerificacao(){
-        List<AlertaVerificacao> alertas = alertaVerificacaoPort.findAll();
-        List<AlertaVerificacao> toExibir = new ArrayList<>();
-        for (AlertaVerificacao alerta : alertas) {
-            if (alerta.getDataCriacao().toLocalDate().equals(LocalDateTime.now().toLocalDate())) {
-                toExibir.add(alerta);
-            }
-        }
-        return toExibir;
+    public List<AlertaVerificacaoResponse> listarAlertasVerificacao(){
+        LocalDateTime inicioDoDia = LocalDate.now().atStartOfDay();
+        LocalDateTime fimDoDia = inicioDoDia.plusDays(1);
+        return alertaVerificacaoPort.findAllByDataCriacaoBetween(inicioDoDia, fimDoDia).stream()
+                .map(this::fromAlertaVerificacao)
+                .toList();
+    }
+
+    public void resolverAlertaVerificacao(Integer id) {
+        AlertaVerificacao alerta = alertaVerificacaoPort.findById(id)
+                .orElseThrow(()-> new EntidadeNaoExisteException("Alerta de Verificação Não Encontrado"));
+        alerta.setResolvido(true);
+        alertaVerificacaoPort.saveAlerta(alerta);
+    }
+
+    private AlertaVerificacaoResponse fromAlertaVerificacao(AlertaVerificacao alerta) {
+        return new AlertaVerificacaoResponse(
+                alerta.getId(),
+                alerta.getTipo(),
+                alerta.getReferenciaTipo(),
+                alerta.getReferenciaId(),
+                alerta.getNome(),
+                alerta.getDescricao(),
+                alerta.getDataCriacao(),
+                alerta.getResolvido()
+        );
     }
 
     public AlertaParaFront fromAlertaSolicitacao(AlertaSolicitacao alerta){

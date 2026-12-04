@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
@@ -24,4 +26,5 @@ public class AlertaDevolucao {
 
     private String descricao;
     private Boolean devolvido;
+    private LocalDate dataCriacao;
 }

@@ -314,10 +314,16 @@ public class SolicitacaoService {
             }
         }
 
-        if (status == StatusSolicitacao.PENDENTE_DEVOLUCAO){
+        if (status == StatusSolicitacao.PENDENTE_DEVOLUCAO && !possuiDevolucaoPendente(solicitacao)){
             solicitacaoPort.salvarAlerta(AlertaMapper.toEntity(solicitacao));
         }
         return status;
+    }
+
+    private boolean possuiDevolucaoPendente(Solicitacao solicitacao) {
+        return devolucaoPort.findAllNaoDevolvidos().stream()
+                .anyMatch(devolucao -> devolucao.getSolicitacao() != null
+                        && solicitacao.getId().equals(devolucao.getSolicitacao().getId()));
     }
 
     public ListaMaterial getNovaListaMaterial(Solicitacao solicitacao, Integer quantidade,Boolean deveDevolver, Material material){

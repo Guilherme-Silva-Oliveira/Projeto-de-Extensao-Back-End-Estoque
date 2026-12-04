@@ -6,6 +6,8 @@ import school.sptech.sistema_estoque.model.estoque.AlertaDevolucao;
 import school.sptech.sistema_estoque.model.estoque.Almoxarifado;
 import school.sptech.sistema_estoque.model.estoque.Solicitacao;
 
+import java.time.LocalDate;
+
 public class AlertaMapper {
 
     public static AlertaDevolucao toEntity(Solicitacao solicitacao) {
@@ -14,6 +16,7 @@ public class AlertaMapper {
         a.setProfessor(solicitacao.getProfessor());
         a.setSolicitacao(solicitacao);
         a.setDevolvido(false);
+        a.setDataCriacao(LocalDate.now());
         return a;
     }
 }
