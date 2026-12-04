@@ -36,6 +36,7 @@ public class SolicitacaoService {
     private final AlertaDevolucaoPort devolucaoPort;
     private final HistoricoPort historicoPort;
 
+    @Transactional
     public Solicitacao cadastrarSolicitacao(SolicitacaoRequest request) {
         if (request == null){throw new EntidadeInvalidException("Solicitacao Inválida");}
         Professor professor = professorPort.findById(request.idProfessor()).orElseThrow(()-> new EntidadeNaoExisteException("Professor Não Encontrado"));
@@ -45,6 +46,11 @@ public class SolicitacaoService {
         List<String> listaQuantidades = Arrays.asList(request.quantidade().split(","));
         List<String> listaDevolucoes = Arrays.asList(request.deveDevolver().split(","));
 
+        if (listaMateriais.size() != listaQuantidades.size()
+                || listaMateriais.size() != listaDevolucoes.size()) {
+            throw new EntidadeInvalidException("Materiais, quantidades e devoluções devem possuir o mesmo tamanho");
+        }
+
         Solicitacao solicitacao = SolicitacaoMapper.toEntity(request, professor,motivo, request.dataSolicitacao(), StatusSolicitacao.RECEBIDA);
         Solicitacao paraSalvarHistorico = solicitacaoPort.save(solicitacao);
 
@@ -52,9 +58,24 @@ public class SolicitacaoService {
         List<Integer> quantidadesFaltando = new ArrayList<>();
         Boolean existeFaltando = false;
         for (int i = 0; i < listaMateriais.size(); i++) {
-            Material material = materialPort.findByNomeMaterial(listaMateriais.get(i)).orElseThrow(()-> new EntidadeNaoExisteException("Material Não Encontrado"));
-            ListaMaterial listaMaterial = getNovaListaMaterial(paraSalvarHistorico, Integer.valueOf(listaQuantidades.get(i)), Boolean.valueOf(listaDevolucoes.get(i)), material);
+            Material material = materialPort.findByNomeMaterial(listaMateriais.get(i).trim()).orElseThrow(()-> new EntidadeNaoExisteException("Material Não Encontrado"));
+            Integer quantidade;
+            try {
+                quantidade = Integer.valueOf(listaQuantidades.get(i).trim());
+            } catch (NumberFormatException e) {
+                throw new EntidadeInvalidException("Quantidade inválida para o material " + material.getNomeMaterial());
+            }
+            if (quantidade == null || quantidade <= 0) {
+                throw new EntidadeInvalidException("A quantidade deve ser maior que zero para o material " + material.getNomeMaterial());
+            }
+            if (material.getQuantidade() == null || material.getQuantidade() < quantidade) {
+                throw new EntidadeInvalidException("Estoque insuficiente para o material " + material.getNomeMaterial());
+            }
+
+            ListaMaterial listaMaterial = getNovaListaMaterial(paraSalvarHistorico, quantidade, Boolean.valueOf(listaDevolucoes.get(i).trim()), material);
             solicitacaoPort.salvarLista(listaMaterial);
+            material.setQuantidade(material.getQuantidade() - quantidade);
+            materialPort.save(material);
             if (material.getQuantidade() < listaMaterial.getQuantidade()) {
                 Integer faltantes = listaMaterial.getQuantidade() - material.getQuantidade();
                 solicitacao.setAlerta(String.format(
@@ -191,12 +212,13 @@ public class SolicitacaoService {
             if (solicitacao.getAlerta().contains(StatusAlertaSolicitacao.MATERIAIS_INSUFICIENTES.getDescricao())){
                 solicitacaoPort.salvarAlertaSolicitacao(getAlertaSolicitacao(solicitacao, solicitacao.getAlerta()));
                 status = StatusSolicitacao.PENDENTE_COMPRA;
-                atualizarQuantidadeMateriais(listaMaterial);
             }else if (solicitacao.getAlerta().contains(StatusAlertaSolicitacao.ESTOQUE_VAZIO.getDescricao())){
                 solicitacaoPort.salvarAlertaSolicitacao(getAlertaSolicitacao(solicitacao, solicitacao.getAlerta()));
-                atualizarQuantidadeMateriais(listaMaterial);
             }
-        }else {status = StatusSolicitacao.REJEITADA;}
+        }else {
+            status = StatusSolicitacao.REJEITADA;
+            restaurarQuantidadeMateriais(listaMaterial);
+        }
         if (!historicos.isEmpty()){
             Historico historico = historicos.getFirst().orElseThrow(() -> new EntidadeInvalidException("Histórico não encontrado"));
             solicitacaoPort.saveHistorico(getNovoHistorico(historico.getSolicitacao(), status, motivoReprovacao));
@@ -258,6 +280,11 @@ public class SolicitacaoService {
                 if (!a.getDevolvido()){
                     a.setDevolvido(true);
                     solicitacaoPort.salvarAlerta(a);
+                    restaurarQuantidadeMateriais(solicitacaoPort.findListaBySolicitacaoId(solicitacao.getId())
+                            .stream()
+                            .filter(Optional::isPresent)
+                            .filter(item -> Boolean.TRUE.equals(item.get().getDeveDevolver()))
+                            .toList());
                     solicitacaoPort.saveHistorico(getNovoHistorico(solicitacao,StatusSolicitacao.FINALIZADA));
                 }
             }
@@ -281,11 +308,12 @@ public class SolicitacaoService {
         return a;
     }
 
-    public void atualizarQuantidadeMateriais(List<Optional<ListaMaterial>> listaMaterial){
+    public void restaurarQuantidadeMateriais(List<Optional<ListaMaterial>> listaMaterial){
         for (Optional<ListaMaterial> listaMaterialOpt : listaMaterial) {
             if (listaMaterialOpt.isPresent()) {
-                Material material = listaMaterialOpt.get().getMaterial();
-                material.setQuantidade(material.getQuantidade() - listaMaterialOpt.get().getQuantidade());
+                ListaMaterial item = listaMaterialOpt.get();
+                Material material = item.getMaterial();
+                material.setQuantidade(material.getQuantidade() + item.getQuantidade());
                 materialPort.save(material);
             }
         }
