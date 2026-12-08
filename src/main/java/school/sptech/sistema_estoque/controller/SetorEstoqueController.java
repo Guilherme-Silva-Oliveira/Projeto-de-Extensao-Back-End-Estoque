@@ -33,7 +33,6 @@ public class SetorEstoqueController {
             @ApiResponse(responseCode = "400",description = "Corpo para Cadastro Inválido"),
             @ApiResponse(responseCode = "201",description = "Setor de Estoque Cadastrado")
     })
-    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<SetorEstoqueResponse> cadastrarSetorEstoque(@RequestBody SetorEstoqueRequest request){
         var setorEstoque = service.cadastrarSetorEstoque(request);
@@ -57,7 +56,6 @@ public class SetorEstoqueController {
             @ApiResponse(responseCode = "404",description = "Nenhum Setor de Estoque Encontrado"),
             @ApiResponse(responseCode = "204",description = "Setor de Estoque Excluído")
     })
-    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluirSetor(@PathVariable Integer id){
         service.excluirSetor(id);
